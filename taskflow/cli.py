@@ -249,3 +249,26 @@ def task_tag(task_id: int, tag_name: str, remove: bool, color: str) -> None:
 
 if __name__ == "__main__":
     main()
+
+
+# ──────────────────────────────────────────────────────────────
+# tag subcommands
+# ──────────────────────────────────────────────────────────────
+
+@main.group()
+def tags() -> None:
+    """Search and inspect tags across all tasks."""
+
+
+@tags.command("find")
+@click.argument("tag_name")
+def tags_find(tag_name: str) -> None:
+    """List all tasks that carry TAG_NAME."""
+    from taskflow.tags import TagManager
+    mgr = TagManager(get_storage())
+    tasks = mgr.find_by_tag(tag_name)
+    if not tasks:
+        console.print(f"[dim]No tasks found with tag '{tag_name}'.[/dim]")
+        return
+    for t in tasks:
+        console.print(f"  [bold]#{t.id}[/bold] {t.title} [{t.priority.value}]")
