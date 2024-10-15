@@ -19,8 +19,10 @@ class TagManager:
 
     def unassign(self, task_id: int, tag_name: str) -> bool:
         """Remove a tag by name. Returns True if a tag was actually removed."""
-        task = self._storage.remove_tag(task_id, tag_name.strip().lower())
-        return True  # remove_tag already handles missing-tag silently
+        before = self._storage.get(task_id).tags
+        self._storage.remove_tag(task_id, tag_name.strip().lower())
+        after = self._storage.get(task_id).tags
+        return len(after) < len(before)
 
     def list_tags(self, task_id: int) -> List[Tag]:
         """Return the tags currently attached to a task."""
