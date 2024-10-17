@@ -16,6 +16,20 @@ class StorageError(Exception):
     """Raised when a storage operation cannot be completed."""
 
 
+
+def _sanitise_title(title: str) -> str:
+    """Strip whitespace and collapse internal runs to a single space.
+
+    Raises StorageError for titles empty after sanitisation.
+    Handles tabs, newlines, and Unicode whitespace via re.sub.
+    """
+    import re
+    cleaned = re.sub(r"\s+", " ", title).strip()
+    if not cleaned:
+        raise StorageError("Task title cannot be empty.")
+    return cleaned
+
+
 class TaskStorage:
     """Persistent task store backed by a local SQLite database."""
 
@@ -73,8 +87,7 @@ class TaskStorage:
         due_date: Optional[datetime] = None,
     ) -> Task:
         """Persist a new task and return it with its assigned ID."""
-        if not title or not title.strip():
-            raise StorageError("Task title cannot be empty.")
+        title = _sanitise_title(title)
         now = datetime.now().isoformat()
         with self._connect() as conn:
             cur = conn.execute(
