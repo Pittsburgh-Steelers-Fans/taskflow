@@ -272,3 +272,39 @@ def tags_find(tag_name: str) -> None:
         return
     for t in tasks:
         console.print(f"  [bold]#{t.id}[/bold] {t.title} [{t.priority.value}]")
+
+
+# ──────────────────────────────────────────────────────────────
+# export subcommands
+# ──────────────────────────────────────────────────────────────
+
+@main.group()
+def export() -> None:
+    """Export tasks to a file."""
+
+
+@export.command("csv")
+@click.argument("output_file", type=click.Path())
+@click.option("--status", "-s", type=click.Choice(["todo", "in_progress", "done", "cancelled"]))
+@click.option("--all", "include_all", is_flag=True, help="Include closed tasks")
+def export_csv_cmd(output_file: str, status: Optional[str], include_all: bool) -> None:
+    """Export tasks to a CSV file."""
+    from taskflow.exporters import export_csv
+    tasks = get_storage().list(status=Status(status) if status else None)
+    if not include_all and not status:
+        tasks = [t for t in tasks if t.status not in (Status.DONE, Status.CANCELLED)]
+    export_csv(tasks, output_file)
+    console.print(f"[green]✓[/green] Exported {len(tasks)} task(s) to [bold]{output_file}[/bold].")
+
+
+@export.command("json")
+@click.argument("output_file", type=click.Path())
+@click.option("--all", "include_all", is_flag=True)
+def export_json_cmd(output_file: str, include_all: bool) -> None:
+    """Export tasks to a JSON file."""
+    from taskflow.exporters import export_json
+    tasks = get_storage().list()
+    if not include_all:
+        tasks = [t for t in tasks if t.status not in (Status.DONE, Status.CANCELLED)]
+    export_json(tasks, output_file)
+    console.print(f"[green]✓[/green] Exported {len(tasks)} task(s) to [bold]{output_file}[/bold].")
