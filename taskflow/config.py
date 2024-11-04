@@ -14,6 +14,7 @@ except ImportError:
 _DEFAULTS: Dict[str, Any] = {
     "db_path": str(Path.home() / ".taskflow" / "tasks.db"),
     "default_priority": "medium",
+    "auth": {"provider": "noop", "ldap": {"server": "", "base_dn": "", "bind_dn": "", "user_filter": "(uid={username})", "timeout": 10}},
     "display": {
         "show_done": False,
         "max_title_length": 80,
