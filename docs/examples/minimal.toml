@@ -1,0 +1,6 @@
+# Minimal configuration
+db_path = "/home/alice/.taskflow/work.db"
+default_priority = "high"
+
+[display]
+show_done = false
