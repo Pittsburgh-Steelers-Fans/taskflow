@@ -87,3 +87,27 @@ class TestTaskStorage:
     def test_delete_missing_raises(self, store):
         with pytest.raises(StorageError):
             store.delete(99999)
+
+
+class TestTitleSanitisation:
+    """Regression tests for issue #2 – whitespace task titles."""
+
+    def test_leading_trailing_whitespace_stripped(self, store):
+        t = store.add("  Padded title  ")
+        assert t.title == "Padded title"
+
+    def test_internal_whitespace_collapsed(self, store):
+        t = store.add("Has   extra   spaces")
+        assert t.title == "Has extra spaces"
+
+    def test_tab_normalised(self, store):
+        t = store.add("Has\ttab")
+        assert t.title == "Has tab"
+
+    def test_newline_normalised(self, store):
+        t = store.add("Line\none")
+        assert t.title == "Line one"
+
+    def test_whitespace_only_raises(self, store):
+        with pytest.raises(StorageError):
+            store.add("   \t\n  ")
