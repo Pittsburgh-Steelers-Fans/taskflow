@@ -68,9 +68,13 @@ class TaskStorage:
                     assignee    TEXT
                 );
 
-                CREATE INDEX IF NOT EXISTS idx_tasks_status   ON tasks(status);
-                CREATE INDEX IF NOT EXISTS idx_tasks_priority ON tasks(priority);
-                CREATE INDEX IF NOT EXISTS idx_tasks_assignee ON tasks(assignee);
+                CREATE INDEX IF NOT EXISTS idx_tasks_status       ON tasks(status);
+                CREATE INDEX IF NOT EXISTS idx_tasks_priority     ON tasks(priority);
+                CREATE INDEX IF NOT EXISTS idx_tasks_assignee     ON tasks(assignee);
+                -- compound index covers common status+priority combination
+                CREATE INDEX IF NOT EXISTS idx_tasks_status_prio  ON tasks(status, priority);
+                -- covering index for ORDER BY created_at DESC
+                CREATE INDEX IF NOT EXISTS idx_tasks_created_desc ON tasks(created_at DESC);
                 """
             )
 
