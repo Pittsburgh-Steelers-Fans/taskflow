@@ -1,0 +1,10 @@
+# Shared team database
+db_path = "/mnt/team/taskflow.db"
+
+[display]
+show_done = true
+theme = "dark"
+
+[notifications]
+enabled = true
+overdue_check_interval = 900

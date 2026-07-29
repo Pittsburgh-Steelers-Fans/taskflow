@@ -1,0 +1,12 @@
+# LDAP / Active Directory configuration
+# Set TASKFLOW_LDAP_BIND_PASSWORD in environment
+[auth]
+provider = "ldap"
+
+[auth.ldap]
+# Active Directory: sAMAccountName  |  OpenLDAP: uid
+server      = "ldap://ldap.corp.example.com:389"
+base_dn     = "dc=corp,dc=example,dc=com"
+bind_dn     = "cn=taskflow-svc,ou=service-accounts,dc=corp,dc=example,dc=com"
+user_filter = "(sAMAccountName={username})"
+timeout     = 15
